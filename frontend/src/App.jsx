@@ -1,8 +1,22 @@
+import { Routes, Route } from 'react-router-dom'
+import Layout from './components/layout/Layout'
+import Home from './pages/Home'
+import Gallery from './pages/Gallery'
+import About from './pages/About'
+import Dashboard from './pages/Dashboard'
+import NotFound from './pages/NotFound'
+
 function App() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-900 text-slate-100">
-      <h1 className="text-3xl font-bold">Web Hosting Load Balancer</h1>
-    </div>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route path="/" element={<Home />} />
+        <Route path="/gallery" element={<Gallery />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
   )
 }
 
