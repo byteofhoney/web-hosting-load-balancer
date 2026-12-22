@@ -1,0 +1,1 @@
+export const MAX_LOG_ITEMS = 100
