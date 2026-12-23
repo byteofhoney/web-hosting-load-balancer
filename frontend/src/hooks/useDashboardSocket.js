@@ -41,7 +41,16 @@ function useDashboardSocket() {
     }
   }, [])
 
-  return { mode: USE_MOCK ? 'mock' : 'live', connected, servers, requests, stats }
+  const clearRequests = () => setRequests([])
+
+  return {
+    mode: USE_MOCK ? 'mock' : 'live',
+    connected,
+    servers,
+    requests,
+    stats,
+    clearRequests,
+  }
 }
 
 export default useDashboardSocket
