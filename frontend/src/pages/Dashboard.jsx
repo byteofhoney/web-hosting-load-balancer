@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import useDashboardSocket from '../hooks/useDashboardSocket'
 import ConnectionBadge from '../components/dashboard/ConnectionBadge'
+import ClearCacheButton from '../components/dashboard/ClearCacheButton'
 import DownAlert from '../components/dashboard/DownAlert'
 import StatsRow from '../components/dashboard/StatsRow'
 import ServerStatusPanel from '../components/dashboard/ServerStatusPanel'
+import DistributionBar from '../components/dashboard/DistributionBar'
 import LogControls from '../components/dashboard/LogControls'
 import RequestLogTable from '../components/dashboard/RequestLogTable'
 
@@ -35,14 +37,18 @@ function Dashboard() {
 
   return (
     <section className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-bold">Dashboard</h1>
-        <ConnectionBadge mode={mode} connected={connected} />
+        <div className="flex flex-wrap items-center gap-3">
+          <ClearCacheButton disabled={mode === 'mock'} />
+          <ConnectionBadge mode={mode} connected={connected} />
+        </div>
       </div>
 
       <DownAlert servers={servers} />
       <StatsRow stats={stats} />
       <ServerStatusPanel servers={servers} />
+      <DistributionBar stats={stats} />
 
       <div className="space-y-3">
         <h2 className="text-xl font-semibold">Live request log</h2>
