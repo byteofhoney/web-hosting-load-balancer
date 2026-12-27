@@ -1,0 +1,17 @@
+{
+  "name": "web-hosting-load-balancer",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": { "node": ">=20.19" },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "build": "npm --prefix frontend run build",
+    "start:all": "node scripts/start-all.mjs",
+    "start:a": "npm --prefix server run start:a",
+    "start:b": "npm --prefix server run start:b",
+    "start:lb": "npm --prefix load-balancer start",
+    "test": "npm --prefix server test && npm --prefix load-balancer test",
+    "load-test": "node scripts/load-test.mjs"
+  }
+}
