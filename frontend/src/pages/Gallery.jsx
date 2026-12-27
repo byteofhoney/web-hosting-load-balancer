@@ -1,3 +1,4 @@
+import useDocumentTitle from '../hooks/useDocumentTitle'
 const photos = [
   { file: 'server-rack.jpg', title: 'Server rack' },
   { file: 'network-cables.jpg', title: 'Network cables' },
@@ -10,6 +11,7 @@ const photos = [
 ]
 
 function Gallery() {
+  useDocumentTitle('Gallery')
   return (
     <section>
       <h1 className="mb-2 text-3xl font-bold">Gallery</h1>

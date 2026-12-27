@@ -8,8 +8,9 @@ import ServerStatusPanel from '../components/dashboard/ServerStatusPanel'
 import DistributionBar from '../components/dashboard/DistributionBar'
 import LogControls from '../components/dashboard/LogControls'
 import RequestLogTable from '../components/dashboard/RequestLogTable'
-
+import useDocumentTitle from '../hooks/useDocumentTitle'
 function Dashboard() {
+  useDocumentTitle('Dashboard')
   const { mode, connected, servers, requests, stats, clearRequests } =
     useDashboardSocket()
 

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import ServedByBanner from '../components/common/ServedByBanner'
-
+import useDocumentTitle from '../hooks/useDocumentTitle'
 const ideas = [
   {
     title: 'Load balancing',
@@ -17,6 +17,7 @@ const ideas = [
 ]
 
 function Home() {
+  useDocumentTitle('Home')
   return (
     <div className="space-y-10">
       <section className="space-y-4">
