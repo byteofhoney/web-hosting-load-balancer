@@ -1,0 +1,2 @@
+# The root .gitignore hides every .env.* file. Keep the example files visible.
+!.env.*.example

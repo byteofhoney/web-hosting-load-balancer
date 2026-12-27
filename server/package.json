@@ -1,0 +1,17 @@
+{
+  "name": "web-server",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": { "node": ">=20.19" },
+  "scripts": {
+    "start:a": "node --env-file=.env.server-a src/index.js",
+    "start:b": "node --env-file=.env.server-b src/index.js",
+    "dev:a": "node --watch --env-file=.env.server-a src/index.js",
+    "dev:b": "node --watch --env-file=.env.server-b src/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
