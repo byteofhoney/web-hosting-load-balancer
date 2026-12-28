@@ -1,5 +1,5 @@
 import ArchitectureDiagram from '../components/about/ArchitectureDiagram'
-
+import useDocumentTitle from '../hooks/useDocumentTitle'
 const steps = [
   'Your browser asks the load balancer for a page or a file.',
   'If the file is in the load balancer cache, it answers immediately (cache HIT).',
@@ -34,6 +34,7 @@ const concepts = [
 ]
 
 function About() {
+  useDocumentTitle('About')
   return (
     <div className="space-y-10">
       <section className="space-y-3">

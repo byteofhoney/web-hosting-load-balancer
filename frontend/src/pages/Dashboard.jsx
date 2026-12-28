@@ -8,8 +8,9 @@ import ServerStatusPanel from '../components/dashboard/ServerStatusPanel'
 import DistributionBar from '../components/dashboard/DistributionBar'
 import LogControls from '../components/dashboard/LogControls'
 import RequestLogTable from '../components/dashboard/RequestLogTable'
-
+import useDocumentTitle from '../hooks/useDocumentTitle'
 function Dashboard() {
+  useDocumentTitle('Dashboard')
   const { mode, connected, servers, requests, stats, clearRequests } =
     useDashboardSocket()
 
@@ -46,6 +47,13 @@ function Dashboard() {
       </div>
 
       <DownAlert servers={servers} />
+      {mode === 'live' && !connected && (
+        <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-amber-200">
+          Cannot reach the load balancer. Check that it is running. This page
+          will reconnect by itself.
+        </div>
+      )}
+      
       <StatsRow stats={stats} />
       <ServerStatusPanel servers={servers} />
       <DistributionBar stats={stats} />
