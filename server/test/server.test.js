@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import crypto from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -26,6 +27,8 @@ async function start(serverId, staticDir) {
     serverId,
     serverName: serverId,
     staticDir,
+    uploadDir: path.join(staticDir, '..', `uploads-${path.basename(staticDir)}`),
+    maxFileBytes: 1000,
     cacheMaxAgeSeconds: 60,
     logRequests: false,
   })
@@ -46,7 +49,10 @@ after(() => {
     s.closeAllConnections()
     s.close()
   })
-  dirs.forEach((dir) => fs.rmSync(dir, { recursive: true }))
+  for (const dir of dirs) {
+    fs.rmSync(dir, { recursive: true })
+    fs.rmSync(path.join(dir, '..', `uploads-${path.basename(dir)}`), { recursive: true, force: true })
+  }
 })
 
 test('/health and /api/info follow the contract', async () => {
@@ -91,4 +97,20 @@ test('both servers give the same ETag even when the files were built at differen
     })
     assert.equal(res.status, 304, file)
   }
+})
+
+test('copies of uploads are checked against their hash', async () => {
+  const body = 'hello'
+  const hash = crypto.createHash('sha256').update(body).digest('hex')
+  const put = (name, content) => fetch(`${a}/internal/files/${name}`, { method: 'PUT', body: content })
+
+  assert.equal((await put(hash, 'something else')).status, 422)
+  assert.equal((await fetch(`${a}/internal/files/${hash}`)).status, 404)
+  assert.equal((await put(hash, 'x'.repeat(1001))).status, 413)
+  assert.equal((await put('not-a-hash', body)).status, 400)
+
+  assert.equal((await put(hash, body)).status, 201)
+  assert.deepEqual(await (await fetch(`${a}/internal/files`)).json(), { files: [hash] })
+  const part = await fetch(`${a}/internal/files/${hash}`, { headers: { Range: 'bytes=1-3' } })
+  assert.deepEqual([part.status, await part.text()], [206, 'ell'])
 })

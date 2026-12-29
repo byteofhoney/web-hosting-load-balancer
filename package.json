@@ -7,6 +7,7 @@
   "scripts": {
     "setup": "node scripts/setup.mjs",
     "build": "npm --prefix frontend run build",
+    "dev": "node scripts/start-all.mjs",
     "start:all": "node scripts/start-all.mjs",
     "start:a": "npm --prefix server run start:a",
     "start:b": "npm --prefix server run start:b",

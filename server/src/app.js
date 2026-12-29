@@ -2,6 +2,7 @@ import express from 'express'
 import { requestLogger } from './middleware/requestLogger.js'
 import { servedBy } from './middleware/servedBy.js'
 import { staticFiles } from './middleware/staticFiles.js'
+import { filesRoute } from './routes/files.js'
 import { healthRoute } from './routes/health.js'
 import { infoRoute } from './routes/info.js'
 
@@ -13,6 +14,7 @@ export function createApp(config) {
   if (config.logRequests) app.use(requestLogger(config.serverId))
   app.use(healthRoute(config))
   app.use(infoRoute(config))
+  app.use(filesRoute(config))
   app.use(staticFiles(config))
 
   // Last stop for unexpected errors. The four arguments tell Express what it is.

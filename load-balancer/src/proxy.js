@@ -1,6 +1,7 @@
 import http from 'node:http'
 import { pipeline } from 'node:stream/promises'
 import { isStaticPath } from './cache.js'
+import { trackRequest } from './trackRequest.js'
 
 const MAX_REQUEST_BODY_BYTES = 1024 * 1024
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
@@ -149,34 +150,10 @@ export function createProxy({ config, balancer, health, cache, onFinished }) {
   }
 
   return async function handle(req, res) {
-    const started = performance.now()
     const pathname = req.url.split('?')[0]
     const type = requestType(req.method, pathname)
     const cacheable = req.method === 'GET' && type === 'static' && !req.headers.range
-    const result = { server: null, cache: 'BYPASS', cachedFrom: null, sizeBytes: 0 }
-    const clientIp = (req.socket.remoteAddress || '').replace(/^::ffff:/, '')
-
-    // If the browser disconnects early, stop the request to the server too.
-    const browserLeft = new AbortController()
-
-    res.on('error', () => {})
-    res.on('close', () => {
-      const complete = res.writableFinished
-      if (!complete) browserLeft.abort()
-      onFinished({
-        timestamp: new Date().toISOString(),
-        method: req.method,
-        path: req.url,
-        type,
-        status: complete || res.headersSent ? res.statusCode : 499, // 499: browser left first
-        server: result.server,
-        cache: result.cache,
-        cachedFrom: result.cachedFrom,
-        durationMs: Math.round((performance.now() - started) * 10) / 10,
-        sizeBytes: result.sizeBytes,
-        clientIp,
-      })
-    })
+    const { result, clientIp, browserLeft } = trackRequest(req, res, type, onFinished)
 
     function send(status, headers, body) {
       result.sizeBytes = body ? body.length : 0
@@ -237,7 +214,7 @@ export function createProxy({ config, balancer, health, cache, onFinished }) {
       }
 
       // 3. Ask a server, with one retry on the other one.
-      const answer = await forward(req, { headers, body, signal: browserLeft.signal }, cacheable)
+      const answer = await forward(req, { headers, body, signal: browserLeft }, cacheable)
       if (!answer) {
         return sendError(503, 'No web server is available', { 'retry-after': '5' })
       }
@@ -271,7 +248,7 @@ export function createProxy({ config, balancer, health, cache, onFinished }) {
       }
       send(answer.status, answer.headers, answer.hasBody ? answer.body : undefined)
     } catch (err) {
-      if (browserLeft.signal.aborted) return
+      if (browserLeft.aborted) return
       if (res.headersSent) {
         res.destroy()
         return

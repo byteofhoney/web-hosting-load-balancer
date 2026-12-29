@@ -2,9 +2,9 @@
 
 ## Automated tests
 
-`npm test` runs 19 tests: 4 for the web server and 15 for the load balancer. They
+`npm test` runs 29 tests: 5 for the web server and 24 for the load balancer. They
 cover round robin, caching, expiry, 304 replies, failover, recovery, timeouts,
-the 503 case and the shape of every dashboard event.
+the 503 case, the shape of every dashboard event, and file sharing.
 
 ## Load test results
 
@@ -20,6 +20,13 @@ downloads the whole site on every visit, with no browser cache.
 | 25 users, Server B killed and restarted, then Server A frozen | 10,188 | 0 | 1.5 ms | 5.2 ms | 4,008 ms |
 
 The 4-second maximum in the last test is the time limit for a frozen server.
+
+File sharing, same machine, 28 December 2026:
+
+| Test | Result |
+| --- | --- |
+| 25 people upload 20 MB each at the same time | 0 failed, on all 3 laptops 3.7 s later |
+| 25 people make 100 downloads of 20 to 50 MB, Server B killed on the way, 25 others use the website | 0 failed, 0 damaged |
 
 Results on the real LAN:
 
@@ -56,6 +63,15 @@ do alternate. The dashboard log shows it.
 - [ ] The site keeps working and every new row says Server A or LB cache
 - [ ] Start Server B again: UP within about 5 seconds
 - [ ] Stop both servers: `503`. Start them again: the site recovers
+
+**File sharing**
+- [ ] Upload an image on the Files page. It appears on another device within a few
+      seconds and shows "On 3 of 3 laptops" and the device it came from
+- [ ] Download it three times. The dashboard shows LB cache, Server A and Server B
+      in turn
+- [ ] Try a file over 50 MB: it is refused with a message
+- [ ] Stop Server B, upload another file, start Server B again: the file changes
+      from "2 of 3" back to "3 of 3"
 
 **Many users**
 - [ ] Run the load test with 25 users while the dashboard is open, and stop one

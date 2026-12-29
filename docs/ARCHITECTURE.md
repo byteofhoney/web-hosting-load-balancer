@@ -18,8 +18,9 @@ flowchart TD
 | Server A | `server/` with `.env.server-a` | 3001 | Hosts the built website and `/api/info` |
 | Server B | `server/` with `.env.server-b` | 3002 | The same program with another name and port |
 
-There is no database. The website is a set of built files, and the statistics
-live in the load balancer's memory, so they restart from zero with it.
+There is no database. The website is a set of built files, and uploaded files are
+stored on disk. Statistics live in the load balancer's memory, so they restart
+from zero with it.
 
 ## What happens to one request
 
@@ -54,6 +55,50 @@ dashboard.
 | `stats.js` | Counters and the last 100 requests |
 | `events.js` | Sends live events to the dashboard |
 | `controlRoutes.js` | The `/lb/*` endpoints, such as "clear cache" |
+| `fileRoutes.js` | Upload, list and download of shared files |
+| `fileStore.js` | Saves uploaded files on this laptop's disk |
+| `deviceName.js` | Turns the browser's User-Agent into a name such as "Chrome on Android" |
+| `replicator.js` | Copies uploaded files to both servers |
+| `trackRequest.js` | Measures one request for the log and statistics |
+
+## File sharing
+
+Anyone on the website can upload files of up to 50 MB on the Files page.
+
+```mermaid
+flowchart TD
+    U["Browser uploads a file"] --> LB["Laptop 1: load balancer saves it"]
+    LB -->|copy| A["Laptop 2: Server A"]
+    LB -->|copy| B["Laptop 3: Server B"]
+    LB --> R["Each download: next laptop in turn"]
+    A --> R
+    B --> R
+```
+
+1. The load balancer writes the upload to its disk piece by piece, so large files
+   do not fill the memory.
+2. It copies the file to both servers. The page shows "On 3 of 3 laptops" when
+   that is done.
+3. Downloads rotate: laptop 1, laptop 2, laptop 3, laptop 1, and so on. In the
+   dashboard, laptop 1 appears as "LB cache".
+
+**Source.** The uploader's IP address, browser and system are saved with the file
+and shown on the page. This identifies a device, not a person: a hotspot can give
+the same address to another device later. Through the Vite development server the
+address is always `127.0.0.1`.
+
+**Correct copies.** Each file is stored under its SHA-256 hash. A server
+calculates the hash itself and refuses a copy that does not match.
+
+**When a laptop fails.** It loses its turn. If it fails during a download, the
+next laptop continues from the same byte and the download goes on. A server that
+was off receives the files it missed when it returns.
+
+**Safety.** Uploaded files are only offered as downloads, never opened as web
+pages. Only real images get a preview, checked by their content, not their name.
+
+Browsers still connect only to the load balancer, so a file from laptop 2 or 3
+passes through laptop 1 on its way.
 
 ## Networking ideas used
 
@@ -103,5 +148,7 @@ Measured results are in [TESTING.md](TESTING.md).
   the site is offline. Larger systems run two with a shared IP address.
 - If a server freezes or loses Wi-Fi (instead of refusing connections), requests
   already sent to it wait up to 4 seconds before they move to the other server.
+- Everyone on the network can upload, and there is no login, virus scan or delete
+  button. Only open files from people you trust.
 - Traffic is plain HTTP and `/lb/cache/clear` has no login. That is fine on a
   private lab network, not on the public internet.
