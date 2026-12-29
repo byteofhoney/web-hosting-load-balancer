@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 import http from 'node:http'
+import os from 'node:os'
+import path from 'node:path'
 import { afterEach, test } from 'node:test'
 import { setTimeout as wait } from 'node:timers/promises'
 import { io } from 'socket.io-client'
@@ -14,6 +17,7 @@ afterEach(async () => {
 async function fakeServer(id, routes = {}, port = 0) {
   const seen = []
   const server = http.createServer((req, res) => {
+    if (req.url === '/internal/files') return res.end('{"files":[]}')
     if (req.url !== '/health') seen.push(req)
     res.setHeader('X-Served-By', id)
     if (routes[req.url]) return routes[req.url](req, res)
@@ -34,6 +38,8 @@ async function fakeServer(id, routes = {}, port = 0) {
 }
 
 async function start(a, b, options = {}) {
+  const uploadDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lb-'))
+  cleanups.push(() => fs.rmSync(uploadDir, { recursive: true, force: true }))
   const lb = createLoadBalancer(
     {
       port: 0,
@@ -49,6 +55,9 @@ async function start(a, b, options = {}) {
       cacheMaxEntries: 100,
       cacheMaxEntryBytes: 1000,
       logEventsPerSecond: 100,
+      uploadDir,
+      maxFileBytes: 1000,
+      maxStorageBytes: 10_000,
       ...options,
     },
     { log: () => {} },

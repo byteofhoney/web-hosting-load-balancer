@@ -20,6 +20,7 @@ const server = createApp(config).listen(config.port, '0.0.0.0', () => {
 // 5 second default so they are not closed just as it sends the next request.
 server.keepAliveTimeout = 65_000
 server.headersTimeout = 66_000
+server.requestTimeout = 30 * 60_000 // copying a large file over slow Wi-Fi takes time
 
 server.on('error', (err) => {
   if (err.code === 'EADDRINUSE') {

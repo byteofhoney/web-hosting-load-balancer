@@ -16,6 +16,7 @@ flowchart TD
 - Round robin between two servers
 - Health checks, with automatic failover and recovery
 - Static file cache on the load balancer, plus browser caching
+- File sharing: uploads of up to 50 MB, copied to all laptops, downloads in turn
 - Live dashboard: server status, request log, cache hits and misses
 
 ![Dashboard while Server B is stopped](screenshots/dashboard-server-down.png)
@@ -40,6 +41,7 @@ To run it on three laptops, follow [docs/DEPLOYMENT.md](DEPLOYMENT.md).
 | --- | --- |
 | `npm run setup` | Installs packages, builds the website, creates the `.env` files |
 | `npm run build` | Builds the website again after a frontend change |
+| `npm run dev` | The same as `start:all` |
 | `npm run start:all` | Runs both servers and the load balancer on this laptop |
 | `npm run start:a`, `start:b`, `start:lb` | Runs one part, for the three-laptop setup |
 | `npm test` | Runs the backend tests |

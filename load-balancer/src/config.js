@@ -1,3 +1,10 @@
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+// The load-balancer/ folder. UPLOAD_DIR is relative to it.
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const MB = 1024 * 1024
+
 function integer(env, name, fallback) {
   const raw = env[name]
   if (raw === undefined || raw === '') return fallback
@@ -35,5 +42,8 @@ export function loadConfig(env = process.env) {
     cacheMaxEntries: integer(env, 'CACHE_MAX_ENTRIES', 100),
     cacheMaxEntryBytes: integer(env, 'CACHE_MAX_ENTRY_BYTES', 2 * 1024 * 1024),
     logEventsPerSecond: integer(env, 'LOG_EVENTS_PER_SECOND', 100),
+    uploadDir: path.resolve(ROOT, env.UPLOAD_DIR || 'uploads'),
+    maxFileBytes: integer(env, 'MAX_FILE_MB', 50) * MB,
+    maxStorageBytes: integer(env, 'MAX_STORAGE_MB', 5120) * MB,
   }
 }

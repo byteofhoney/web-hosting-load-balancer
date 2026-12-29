@@ -93,17 +93,29 @@ node scripts/load-test.mjs --url http://192.168.43.10:8080 --users 25 --seconds 
 
 It should report `Failed: 0`.
 
+## Shared files
+
+| Setting | Default | Where |
+| --- | --- | --- |
+| `MAX_FILE_MB` | 50 | `.env` files on all laptops, same value |
+| `MAX_STORAGE_MB` | 5120 (5 GB) | `load-balancer\.env` |
+
+Existing `.env` files work without these lines. Every laptop needs free disk space
+for all shared files.
+
+There is no delete button. To remove all files, stop everything and delete the
+folder `load-balancer\uploads` on laptop 1 and `server\uploads` on laptops 2 and 3.
+
 ## Updating
 
-On both server laptops, then restart the servers:
+On **every** laptop, then restart its program:
 
 ```powershell
 git pull
 npm run setup
 ```
 
-`setup` keeps your existing `.env` files. On laptop 1, do the same if
-`load-balancer/` changed.
+`setup` keeps your existing `.env` files.
 
 ## Problems
 
@@ -115,4 +127,5 @@ npm run setup
 | `Port ... is already in use` | An old copy is still running. Close its terminal |
 | `No built website in ...` | Run `npm run build` |
 | Dashboard says "Mock data" | The website was built with mock mode on. Set `VITE_USE_MOCK=false` in `frontend\.env`, run `npm run build` |
+| Files stay on "1 of 3 laptops" | The servers run an old version. Update every laptop |
 | Log never shows HIT | The browser used its own cache. Use another device or Ctrl+Shift+R |

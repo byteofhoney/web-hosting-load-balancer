@@ -72,11 +72,36 @@ events are not sent, so the dashboard stays usable. `stats` still counts them.
 | `GET /lb/stats` | load balancer | stats object |
 | `GET /lb/requests?limit=50` | load balancer | `{ requests }`, at most 100 |
 | `POST /lb/cache/clear` | load balancer | `{ cleared: 12 }` |
+| `GET /api/files` | load balancer | `{ files, hosts, maxFileBytes }` |
+| `POST /api/files?name=photo.jpg` | load balancer | `201` and `{ file }`. The body is the file itself |
+| `GET /api/files/:id/download` | all laptops in turn | the file |
+| `GET /api/files/:id/view` | all laptops in turn | image preview, if `hasPreview` |
 | `GET /health` | web server | `{ status, server, uptimeSeconds }` |
 | `GET /api/info` | web server | `{ server, name, port, hostname, time }` |
 
 Errors are `{ "error": "message" }` with a matching status code. `/lb/*` and
-`/socket.io/*` requests do not appear in the request log.
+`/socket.io/*` requests do not appear in the request log. Neither does
+`GET /api/files`, because every open Files page asks for it every 3 seconds.
+
+### File object
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | string | Used in the download address |
+| `name` | string | Cleaned file name |
+| `sizeBytes` | number | Size, at most `maxFileBytes` |
+| `type` | string | Image type, otherwise `application/octet-stream` |
+| `hasPreview` | boolean | True for JPEG, PNG, GIF and WebP up to 10 MB |
+| `uploadedAt` | string | Time of the upload |
+| `source` | object or null | Who uploaded it: `{ ip, device }`, such as `192.168.43.25` and `Chrome on Android`. `device` can be null |
+| `copies` | string[] | Laptops that can send it now: `load-balancer`, `server-a`, `server-b` |
+
+Upload errors: `400` empty, `413` too large, `507` storage full. In the request
+log, a download from the load balancer's own disk is a `HIT` with `server: null`.
+Downloads from the servers are `BYPASS`.
+
+The servers also have `/internal/files` routes for the copies. The load balancer
+does not pass requests from browsers to them.
 
 ## Response headers
 
