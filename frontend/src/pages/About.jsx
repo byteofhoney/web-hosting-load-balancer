@@ -31,6 +31,7 @@ const concepts = [
   'Load balancing (round robin)',
   'Health checks and failover',
   'Browser caching and proxy caching',
+  'File sharing with copies on every laptop',
 ]
 
 function About() {
