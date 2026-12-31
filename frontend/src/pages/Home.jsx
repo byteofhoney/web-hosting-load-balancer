@@ -40,6 +40,12 @@ function Home() {
           >
             Open gallery
           </Link>
+                    <Link
+            to="/files"
+            className="rounded-md border border-slate-600 px-4 py-2 hover:bg-slate-800"
+          >
+            Share files
+          </Link>
         </div>
       </section>
 
