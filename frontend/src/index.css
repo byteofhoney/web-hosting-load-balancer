@@ -1,1 +1,43 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+
+  /* Surfaces and text: a dark blue-black*/
+  --color-slate-950: #04070d;
+  --color-slate-900: #070b14;
+  --color-slate-800: #0d1424;
+  --color-slate-700: #1c2740;
+  --color-slate-600: #2c3b5e;
+  --color-slate-500: #5b6b8c;
+  --color-slate-400: #8f9dbb;
+  --color-slate-300: #b6c1d8;
+  --color-slate-200: #d5dcec;
+  --color-slate-100: #e9eef8;
+
+  /* Signal cyan: links, active items, traffic */
+  --color-sky-300: #67e8f9;
+  --color-sky-400: #22d3ee;
+  --color-sky-500: #06b6d4;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--color-slate-900);
+  background-image:
+    radial-gradient(48rem 24rem at 8% -8%, rgb(34 211 238 / 0.09), transparent 65%),
+    radial-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size:
+    auto,
+    24px 24px;
+  background-attachment: fixed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-sky-400);
+  outline-offset: 2px;
+}
